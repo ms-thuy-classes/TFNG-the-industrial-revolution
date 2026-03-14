@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reading Comprehension – Industrial Revolution</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fdf6f0;
+    --card: #fff9f5;
+    --peach: #f9c784;
+    --rose: #f4a4a4;
+    --mint: #a8d8b9;
+    --sky: #a4c8f0;
+    --lavender: #c5b8f0;
+    --text: #3d2c2c;
+    --muted: #8a7070;
+    --border: #ede0d4;
+    --true-bg: #d4f0e0;
+    --true-text: #1a6e3f;
+    --false-bg: #fde0e0;
+    --false-text: #a02020;
+    --ng-bg: #e8e8f8;
+    --ng-text: #3a3a80;
+    --shadow: 0 4px 24px rgba(120,80,60,0.10);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Decorative blobs */
+  body::before {
+    content: '';
+    position: fixed; top: -80px; left: -80px;
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, #f9c78455 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed; bottom: -100px; right: -80px;
+    width: 380px; height: 380px;
+    background: radial-gradient(circle, #a4c8f055 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(253,246,240,0.88);
+    backdrop-filter: blur(12px);
+    padding: 14px 32px;
+    display: flex; align-items: center; gap: 14px;
+    border-bottom: 2px solid var(--border);
+    box-shadow: 0 2px 12px rgba(120,80,60,0.07);
+  }
+
+  .header-badge {
+    background: linear-gradient(135deg, var(--peach), var(--rose));
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: .08em;
+    padding: 5px 14px;
+    border-radius: 30px;
+    text-transform: uppercase;
+  }
+
+  header h1 {
+    font-family: 'Lora', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .score-badge {
+    margin-left: auto;
+    background: var(--mint);
+    color: #1a6e3f;
+    font-weight: 800;
+    font-size: 15px;
+    padding: 6px 18px;
+    border-radius: 30px;
+    opacity: 0;
+    transition: opacity .5s ease;
+    white-space: nowrap;
+  }
+  .score-badge.visible { opacity: 1; }
+
+  /* Layout */
+  .container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 32px 24px 60px;
+    position: relative; z-index: 1;
+  }
+
+  @media (max-width: 860px) {
+    .container { grid-template-columns: 1fr; }
+    header h1 { font-size: 1rem; }
+  }
+
+  /* Passage panel */
+  .passage-panel {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1.5px solid var(--border);
+    overflow: hidden;
+    position: sticky; top: 76px;
+    max-height: calc(100vh - 100px);
+    display: flex; flex-direction: column;
+  }
+
+  @media (max-width: 860px) {
+    .passage-panel { position: static; max-height: none; }
+  }
+
+  .panel-header {
+    padding: 18px 24px 14px;
+    border-bottom: 1.5px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .panel-header .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+
+  .panel-title {
+    font-family: 'Lora', serif;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .passage-scroll {
+    overflow-y: auto;
+    padding: 22px 26px 26px;
+    flex: 1;
+    scroll-behavior: smooth;
+  }
+
+  .passage-scroll::-webkit-scrollbar { width: 6px; }
+  .passage-scroll::-webkit-scrollbar-track { background: transparent; }
+  .passage-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .para { margin-bottom: 16px; line-height: 1.85; font-family: 'Lora', serif; font-size: 0.93rem; }
+  .para-label {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--peach), #f9a84d);
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 11px;
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    text-align: center; line-height: 22px;
+    margin-right: 8px;
+    flex-shrink: 0;
+    vertical-align: middle;
+  }
+
+  /* Questions panel */
+  .questions-panel {
+    display: flex; flex-direction: column; gap: 16px;
+  }
+
+  .panel-top {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1.5px solid var(--border);
+    padding: 18px 24px 14px;
+  }
+
+  .q-title {
+    font-family: 'Lora', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .q-subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .instructions {
+    font-size: 13px;
+    background: linear-gradient(135deg, #e8f4fd, #f0e8fd);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: #4a4a7a;
+    line-height: 1.6;
+    border-left: 3px solid var(--lavender);
+  }
+
+  /* Question card */
+  .q-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1.5px solid var(--border);
+    padding: 18px 20px 14px;
+    transition: transform .2s, box-shadow .2s;
+    animation: slideIn .4s ease both;
+  }
+  .q-card:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(120,80,60,0.13); }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-card:nth-child(1) { animation-delay: .05s; }
+  .q-card:nth-child(2) { animation-delay: .10s; }
+  .q-card:nth-child(3) { animation-delay: .15s; }
+  .q-card:nth-child(4) { animation-delay: .20s; }
+  .q-card:nth-child(5) { animation-delay: .25s; }
+  .q-card:nth-child(6) { animation-delay: .30s; }
+  .q-card:nth-child(7) { animation-delay: .35s; }
+  .q-card:nth-child(8) { animation-delay: .40s; }
+  .q-card:nth-child(9) { animation-delay: .45s; }
+  .q-card:nth-child(10) { animation-delay: .50s; }
+
+  .q-number {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px;
+    background: linear-gradient(135deg, var(--sky), var(--lavender));
+    border-radius: 8px;
+    font-weight: 800; font-size: 13px;
+    color: #fff;
+    margin-right: 10px; margin-bottom: 8px;
+    flex-shrink: 0;
+    vertical-align: middle;
+  }
+
+  .q-text {
+    font-size: 0.92rem;
+    line-height: 1.65;
+    font-family: 'Lora', serif;
+    font-style: italic;
+    color: #4a3535;
+    display: inline;
+  }
+
+  .options {
+    display: flex; gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  .opt-btn {
+    flex: 1; min-width: 90px;
+    padding: 9px 0;
+    border-radius: 50px;
+    border: 2px solid var(--border);
+    background: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all .2s;
+    color: var(--muted);
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--sky);
+    color: #2a5a8a;
+    background: #eaf4fd;
+    transform: scale(1.04);
+  }
+
+  .opt-btn.selected-TRUE {
+    border-color: #66bb8a; background: #e4f7ec; color: #1a6e3f;
+  }
+  .opt-btn.selected-FALSE {
+    border-color: #e87878; background: #fde8e8; color: #a02020;
+  }
+  .opt-btn.selected-NG {
+    border-color: #9090c8; background: #eeeef8; color: #3a3a80;
+  }
+
+  /* Feedback states */
+  .q-card.correct { border-color: #66bb8a; background: #f2fbf5; }
+  .q-card.wrong   { border-color: #e87878; background: #fff4f4; }
+  .q-card.not-given-ok { border-color: #9090c8; background: #f4f4fc; }
+
+  .feedback-msg {
+    display: none;
+    margin-top: 10px;
+    font-size: 12.5px;
+    border-radius: 10px;
+    padding: 8px 12px;
+    line-height: 1.6;
+    animation: fadeIn .35s ease;
+  }
+  .feedback-msg.show { display: block; }
+  .correct .feedback-msg { background: var(--true-bg); color: var(--true-text); }
+  .wrong   .feedback-msg { background: var(--false-bg); color: var(--false-text); }
+  .not-given-ok .feedback-msg { background: var(--ng-bg); color: var(--ng-text); }
+
+  @keyframes fadeIn { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform:none; } }
+
+  .feedback-icon { font-size: 15px; margin-right: 5px; }
+
+  /* Check button */
+  .check-btn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #f9c784, #f4a4a4);
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    letter-spacing: .04em;
+    transition: opacity .2s, transform .2s, box-shadow .2s;
+    box-shadow: 0 4px 18px rgba(244,164,164,0.35);
+  }
+  .check-btn:hover:not(:disabled) {
+    opacity: .92;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(244,164,164,0.45);
+  }
+  .check-btn:disabled { opacity: .6; cursor: default; transform: none; }
+
+  /* Synonym table */
+  .synonym-section {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1.5px solid var(--border);
+    overflow: hidden;
+    display: none;
+    animation: slideIn .5s ease;
+  }
+  .synonym-section.visible { display: block; }
+
+  .syn-header {
+    background: linear-gradient(135deg, var(--lavender), var(--sky));
+    padding: 16px 22px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .syn-header h3 {
+    font-family: 'Lora', serif;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .syn-table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%; border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  thead tr { background: #f5eef8; }
+  th {
+    padding: 10px 14px;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: left;
+    border-bottom: 1.5px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #f0e8e0;
+    vertical-align: top;
+    line-height: 1.55;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fdf3ec; }
+
+  .badge-ans {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 11px;
+  }
+  .badge-T { background: var(--true-bg); color: var(--true-text); }
+  .badge-F { background: var(--false-bg); color: var(--false-text); }
+  .badge-N { background: var(--ng-bg); color: var(--ng-text); }
+
+  .kw-q { color: #2a5a8a; font-weight: 700; }
+  .kw-p { color: #1a6e3f; font-weight: 700; }
+  .kw-diff { color: #7a3a80; font-weight: 700; }
+
+  /* Result summary */
+  .result-summary {
+    display: none;
+    background: linear-gradient(135deg, #f2fbf5, #e8f4fd);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    text-align: center;
+    border: 1.5px solid var(--mint);
+    animation: slideIn .5s ease;
+  }
+  .result-summary.visible { display: block; }
+  .result-score {
+    font-size: 3rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #4cbb7f, #4a8ac4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .result-label { font-size: 1rem; color: var(--muted); font-weight: 600; }
+  .result-msg { margin-top: 8px; font-size: 0.9rem; color: var(--text); font-family: 'Lora', serif; font-style: italic; }
+
+  /* Reset btn */
+  .reset-btn {
+    margin-top: 12px;
+    padding: 10px 28px;
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 30px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all .2s;
+  }
+  .reset-btn:hover { border-color: var(--rose); color: var(--false-text); transform: scale(1.03); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">IELTS Reading</div>
+  <h1>The Industrial Revolution — Alan Macfarlane designed by Ms. Thúy</h1>
+  <div class="score-badge" id="headerScore"></div>
+</header>
+
+<div class="container">
+
+  <!-- LEFT: PASSAGE -->
+  <div class="passage-panel">
+    <div class="panel-header">
+      <div class="dot" style="background:var(--peach)"></div>
+      <div class="dot" style="background:var(--rose)"></div>
+      <div class="dot" style="background:var(--mint)"></div>
+      <span class="panel-title">Reading Passage</span>
+    </div>
+    <div class="passage-scroll">
+      <div class="para"><span class="para-label">A</span>Alan Macfarlane, professor of anthropological science at King's College, Cambridge has, like other historians, <strong>spent decades wrestling</strong> with the enigma of the Industrial Revolution. Why did this particular Big Bang – the world-changing birth of industry – happen in Britain? And why did it strike at the end of the 18th century?</div>
+
+      <div class="para"><span class="para-label">B</span>Macfarlane compares the puzzle to a combination lock. 'There are <strong>about 20 different factors</strong> and all of them need to be present before the revolution can happen,' he says. For industry to take off, there needs to be the technology and power to drive factories, large urban populations to provide cheap labour, easy transport to move goods around, an affluent middle-class willing to buy mass-produced objects, a market-driven economy and a political system that allows this to happen. While this was the case for England, other nations, such as Japan, the Netherlands and France also <strong>met some of these criteria</strong> but were not industrialising. All these factors must have been necessary. But not sufficient to cause the revolution, says Macfarlane.</div>
+
+      <div class="para"><span class="para-label">C</span>The missing factors, he proposes, are to be found in almost every kitchen cupboard. Tea and beer, two of the nation's favourite drinks, fuelled the revolution. The antiseptic properties of tannin, the active ingredient in tea, and of hops in beer – plus the fact that both are <strong>made with boiled water</strong> – allowed urban communities to flourish at close quarters without succumbing to water-borne diseases such as dysentery. The theory sounds eccentric but once he starts to explain the detective work that went into his deduction, the scepticism gives way to wary admiration. Macfarlane's case has been strengthened by support from notable quarters – Roy Porter, the distinguished medical historian, recently wrote a favourable appraisal of his research.</div>
+
+      <div class="para"><span class="para-label">D</span>Macfarlane had wondered for a long time how the Industrial Revolution came about. Historians had alighted on one interesting factor around the mid-18th century. Between about 1650 and 1740, the <strong>population in Britain was static</strong>. But then there was a burst in population growth. Macfarlane says: 'The infant mortality rate halved in the space of 20 years, and this happened in both rural areas and cities, and across all classes.' People suggested four possible causes. Was there a sudden change in the viruses and bacteria around? Was there a revolution in medical science? Was there a change in environmental conditions? There were improvements in agriculture that <strong>wiped out malaria, but these were small gains</strong>. Sanitation did not become widespread until the 19th century.</div>
+
+      <div class="para"><span class="para-label">E</span>This population burst seemed to happen at just the right time to provide labour for the Industrial Revolution. Some digging around in historical records revealed a change in the incidence of water-borne disease, especially dysentery. Macfarlane deduced that whatever the British were drinking must have been important. 'We drank beer. For a long time, the English were protected by the strong antibacterial agent in hops. But in the late 17th century a <strong>tax was introduced on malt</strong>, the basic ingredient of beer. The poor turned to water and gin and in the 1720s the mortality rate began to rise again.'</div>
+
+      <div class="para"><span class="para-label">F</span>Macfarlane looked to Japan, which was also developing large cities about the same time, and also had no sanitation. Could it be the prevalence of tea in their culture? Macfarlane then noted that the history of tea in Britain provided an extraordinary coincidence of dates. Tea was relatively expensive until Britain started a <strong>direct trade with China in the early 18th century</strong>. By the 1740s, about the time that infant mortality was dipping, the drink was common. Macfarlane guessed that the fact that water had to be boiled, together with the stomach-purifying properties of tea meant that the breast milk provided by mothers was healthier than it had ever been.</div>
+
+      <div class="para"><span class="para-label">G</span>But, if tea is a factor in the combination lock, why didn't Japan forge ahead in a tea-soaked industrial revolution of its own? Macfarlane notes that even though 17th-century Japan had large cities, high literacy rates, even a futures market, it had turned its back on the essence of any work-based revolution by <strong>giving up labour-saving devices</strong> such as animals, afraid that they would put people out of work. So, the nation that we now think of as one of the most technologically advanced entered the 19th century having 'abandoned the wheel'.</div>
+    </div>
+  </div>
+
+  <!-- RIGHT: QUESTIONS -->
+  <div class="questions-panel" id="questionsPanel">
+
+    <div class="panel-top">
+      <div class="q-title">True / False / Not Given</div>
+      <div class="q-subtitle">Questions 1–9 &nbsp;·&nbsp; Alan Macfarlane & The Industrial Revolution</div>
+      <div class="instructions">
+        📝 Chọn <strong>TRUE</strong> nếu câu phù hợp với bài đọc, <strong>FALSE</strong> nếu mâu thuẫn, hoặc <strong>NOT GIVEN</strong> nếu bài không đề cập.
+      </div>
+    </div>
+
+    <!-- Questions generated by JS -->
+    <div id="qList"></div>
+
+    <button class="check-btn" id="checkBtn" disabled>✦ Kiểm tra đáp án</button>
+
+    <div class="result-summary" id="resultSummary">
+      <div class="result-score" id="resultScore"></div>
+      <div class="result-label">câu đúng / 9 câu</div>
+      <div class="result-msg" id="resultMsg"></div>
+      <br>
+      <button class="reset-btn" id="resetBtn">↺ Làm lại</button>
+    </div>
+
+    <div class="synonym-section" id="synonymSection">
+      <div class="syn-header">
+        <span style="font-size:20px">📚</span>
+        <h3>Bảng Từ Đồng Nghĩa / Trái Nghĩa & Giải Thích</h3>
+      </div>
+      <div class="syn-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Đáp án</th>
+              <th>Từ trong câu hỏi</th>
+              <th>Từ trong bài đọc</th>
+              <th>Giải thích</th>
+            </tr>
+          </thead>
+          <tbody id="synBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /questions-panel -->
+</div><!-- /container -->
+
+<script>
+const questions = [
+  {
+    id: 1,
+    text: "Alan Macfarlane has studied the Industrial Revolution for many years.",
+    answer: "TRUE",
+    keyword_q: "studied for many years",
+    keyword_p: "spent decades wrestling with",
+    explanation: "many years ≈ decades → đồng nghĩa (synonym)"
+  },
+  {
+    id: 2,
+    text: "Macfarlane believes that the Industrial Revolution happened only because Britain had advanced technology.",
+    answer: "FALSE",
+    keyword_q: "only because of technology",
+    keyword_p: "about 20 different factors",
+    explanation: "only ↔ about 20 different factors → trái nghĩa (antonym) – không phải chỉ một yếu tố"
+  },
+  {
+    id: 3,
+    text: "Some countries had several conditions needed for industrialisation but still did not industrialise.",
+    answer: "TRUE",
+    keyword_q: "several conditions",
+    keyword_p: "met some of these criteria",
+    explanation: "conditions ≈ criteria → đồng nghĩa; several ≈ some"
+  },
+  {
+    id: 4,
+    text: "Tea and beer were safer to drink because the water used to make them was boiled.",
+    answer: "TRUE",
+    keyword_q: "safer to drink / boiled",
+    keyword_p: "made with boiled water",
+    explanation: "Ý giống nhau: nước được đun sôi → an toàn hơn"
+  },
+  {
+    id: 5,
+    text: "All historians agree with Macfarlane's theory about tea and beer.",
+    answer: "NOT GIVEN",
+    keyword_q: "all historians agree",
+    keyword_p: "(không đề cập)",
+    explanation: "Bài chỉ nói Roy Porter ủng hộ; không đề cập đến ý kiến của tất cả sử gia"
+  },
+  {
+    id: 6,
+    text: "Britain's population increased rapidly between 1650 and 1740.",
+    answer: "FALSE",
+    keyword_q: "population increased rapidly",
+    keyword_p: "population was static",
+    explanation: "increased ↔ static (không thay đổi) → trái nghĩa (antonym)"
+  },
+  {
+    id: 7,
+    text: "Improvements in agriculture completely removed malaria in Britain.",
+    answer: "FALSE",
+    keyword_q: "completely removed malaria",
+    keyword_p: "wiped out malaria… but small gains",
+    explanation: "completely removed ↔ small gains → phóng đại so với thực tế bài đọc"
+  },
+  {
+    id: 8,
+    text: "A tax on malt caused poor people to drink more water and gin.",
+    answer: "TRUE",
+    keyword_q: "tax on malt",
+    keyword_p: "tax was introduced on malt",
+    explanation: "Cùng thông tin – sau thuế, người nghèo chuyển sang uống nước và gin"
+  },
+  {
+    id: 9,
+    text: "Tea became widely used in Britain after trade with China increased.",
+    answer: "TRUE",
+    keyword_q: "trade with China increased",
+    keyword_p: "direct trade with China → tea common",
+    explanation: "widely used ≈ common; trade increased → trà phổ biến"
+  }
+];
+
+const answers = {};
+let checked = false;
+
+function renderQuestions() {
+  const list = document.getElementById('qList');
+  list.innerHTML = '';
+  questions.forEach((q, i) => {
+    const delay = (i * 0.05).toFixed(2);
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'card-' + q.id;
+    card.style.animationDelay = delay + 's';
+    card.innerHTML = `
+      <div>
+        <span class="q-number">${q.id}</span>
+        <span class="q-text">${q.text}</span>
+      </div>
+      <div class="options">
+        <button class="opt-btn" data-q="${q.id}" data-val="TRUE">✓ TRUE</button>
+        <button class="opt-btn" data-q="${q.id}" data-val="FALSE">✗ FALSE</button>
+        <button class="opt-btn" data-q="${q.id}" data-val="NG">? NOT GIVEN</button>
+      </div>
+      <div class="feedback-msg" id="fb-${q.id}"></div>
+    `;
+    list.appendChild(card);
+  });
+
+  // Option click
+  list.querySelectorAll('.opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (checked) return;
+      const qid = btn.dataset.q;
+      const val = btn.dataset.val;
+      answers[qid] = val;
+      // Clear siblings
+      list.querySelectorAll(`.opt-btn[data-q="${qid}"]`).forEach(b => {
+        b.className = 'opt-btn';
+      });
+      btn.classList.add('selected-' + (val === 'NG' ? 'NG' : val));
+      updateCheckBtn();
+    });
+  });
+}
+
+function updateCheckBtn() {
+  const btn = document.getElementById('checkBtn');
+  btn.disabled = Object.keys(answers).length < questions.length;
+}
+
+document.getElementById('checkBtn').addEventListener('click', () => {
+  checked = true;
+  document.getElementById('checkBtn').disabled = true;
+
+  let correct = 0;
+  questions.forEach(q => {
+    const userAns = answers[String(q.id)];
+    const card = document.getElementById('card-' + q.id);
+    const fb = document.getElementById('fb-' + q.id);
+    const isCorrect = userAns === q.answer;
+    if (isCorrect) correct++;
+
+    let cardClass = '';
+    let icon = '';
+    let msg = '';
+
+    if (isCorrect) {
+      if (q.answer === 'NOT GIVEN') { cardClass = 'not-given-ok'; icon = '💡'; }
+      else { cardClass = 'correct'; icon = '✓'; }
+      msg = `<span class="feedback-icon">${icon}</span><strong>Đúng!</strong> Đáp án: <strong>${q.answer}</strong>`;
+    } else {
+      cardClass = 'wrong';
+      icon = '✗';
+      msg = `<span class="feedback-icon">${icon}</span><strong>Sai.</strong> Bạn chọn <strong>${userAns}</strong> — Đáp án đúng: <strong>${q.answer}</strong>`;
+    }
+
+    card.className = 'q-card ' + cardClass;
+    fb.innerHTML = msg;
+    fb.classList.add('show');
+
+    // Disable buttons
+    card.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+  });
+
+  // Show result summary
+  const summary = document.getElementById('resultSummary');
+  document.getElementById('resultScore').textContent = correct;
+  const msgs = [
+    'Hãy đọc lại bài và thử lần nữa nhé! 💪',
+    'Cố lên! Luyện thêm một chút nữa thôi 📖',
+    'Khá tốt! Bạn đang tiến bộ rồi đó ✨',
+    'Tốt lắm! Còn một bước nữa là hoàn hảo 🌟',
+    'Xuất sắc! Gần như hoàn hảo rồi 🎉',
+    'Tuyệt vời! Đạt điểm hoàn hảo! 🏆'
+  ];
+  const idx = correct <= 1 ? 0 : correct <= 3 ? 1 : correct <= 5 ? 2 : correct <= 7 ? 3 : correct === 8 ? 4 : 5;
+  document.getElementById('resultMsg').textContent = msgs[idx];
+  summary.classList.add('visible');
+
+  // Header score
+  const headerScore = document.getElementById('headerScore');
+  headerScore.textContent = `${correct}/9 đúng`;
+  headerScore.classList.add('visible');
+
+  // Show synonym table
+  buildSynonymTable();
+  document.getElementById('synonymSection').classList.add('visible');
+
+  // Scroll to summary
+  setTimeout(() => summary.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
+});
+
+function buildSynonymTable() {
+  const tbody = document.getElementById('synBody');
+  tbody.innerHTML = '';
+  const ansMap = { TRUE: 'badge-T', FALSE: 'badge-F', 'NOT GIVEN': 'badge-N' };
+  questions.forEach(q => {
+    const tr = document.createElement('tr');
+    const badgeClass = ansMap[q.answer];
+    tr.innerHTML = `
+      <td><strong>${q.id}</strong></td>
+      <td><span class="badge-ans ${badgeClass}">${q.answer}</span></td>
+      <td><span class="kw-q">${q.keyword_q}</span></td>
+      <td><span class="kw-p">${q.keyword_p}</span></td>
+      <td><span class="kw-diff">${q.explanation}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  checked = false;
+  Object.keys(answers).forEach(k => delete answers[k]);
+  document.getElementById('resultSummary').classList.remove('visible');
+  document.getElementById('synonymSection').classList.remove('visible');
+  document.getElementById('headerScore').classList.remove('visible');
+  document.getElementById('checkBtn').disabled = true;
+  renderQuestions();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+renderQuestions();
+</script>
+</body>
+</html>
