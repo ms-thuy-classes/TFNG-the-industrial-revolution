@@ -500,7 +500,7 @@
 
     <div class="result-summary" id="resultSummary">
       <div class="result-score" id="resultScore"></div>
-      <div class="result-label">câu đúng / 9 câu</div>
+      <div class="result-label">câu đúng / 10 câu</div>
       <div class="result-msg" id="resultMsg"></div>
       <br>
       <button class="reset-btn" id="resetBtn">↺ Làm lại</button>
@@ -603,7 +603,15 @@ const questions = [
     keyword_q: "trade with China increased",
     keyword_p: "direct trade with China → tea common",
     explanation: "widely used ≈ common; trade increased → trà phổ biến"
-  }
+  },
+   {
+    id: 10,
+    text: "Japan refused to use some labour-saving technologies because they feared unemployment..",
+    answer: "TRUE",
+    keyword_q: "refused labour-saving technologies",
+    keyword_p: "giving up labour-saving devices",
+    explanation: "refused ≈ giving up"
+  },
 ];
 
 const answers = {};
@@ -706,7 +714,7 @@ document.getElementById('checkBtn').addEventListener('click', () => {
 
   // Header score
   const headerScore = document.getElementById('headerScore');
-  headerScore.textContent = `${correct}/9 đúng`;
+  headerScore.textContent = `${correct}/10 đúng`;
   headerScore.classList.add('visible');
 
   // Show synonym table
